@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- Shared page shell for both products. Each product supplies its own panel
+     markup and its own settings-drawer fields, injected by the product server. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="__ICON__">
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="/static/core/base.css">
+  <link rel="stylesheet" href="/static/__PRODUCT_CSS__">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="__BRAND__ home">
+    __MARK__
+    <h1>__BRAND__</h1>
+  </a>
+  <div class="topbar-actions">
+    <a class="button ghost new-run" href="/">__NEW_RUN__</a>
+    <button type="button" class="ghost model-chip" id="modelChip" title="Choose the AI model" hidden></button>
+    <button type="button" class="ghost icon-button" id="settingsButton" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>__HERO__</h2>
+    <p class="hero-sub">__HERO_SUB__</p>
+    __HERO_ART__
+    <div class="drop" id="drop">
+      <label class="drop-target" for="file">
+        <video class="drop-thumb" id="fileThumb" muted playsinline preload="metadata" hidden aria-hidden="true"></video>
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <span class="drop-copy">
+          <span class="drop-title" id="fileName" aria-live="polite">Drop a video here, or browse</span>
+          <span class="drop-hint" id="fileHint">MP4, MOV, MKV, WebM or AVI. It stays on this machine.</span>
+        </span>
+      </label>
+      <input type="file" id="file" name="video" accept="video/*,.mkv" aria-label="Video file">
+    </div>
+  </section>
+
+  __PANELS__
+
+  <p class="status" id="stats" aria-live="polite"></p>
+
+  <section class="recent" id="recent">
+    <h2>Recent</h2>
+    <div class="runs" id="runs"></div>
+  </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle"></h3>
+      <p id="modalMessage" aria-live="polite"></p>
+      <div class="row" id="modalActions" hidden></div>
+      <button class="ghost" id="modalClose">Dismiss</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Settings">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button type="button" class="ghost icon-only" id="closeDrawer" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="control">
+      <label for="provider">Which AI should do the thinking?</label>
+      <select id="provider" name="provider">__PROVIDERS__</select>
+      <p class="helper" id="providerHint"></p>
+    </div>
+
+    <div class="field" data-providers="ollama openai">
+      <div class="control">
+        <label for="model">Model</label>
+        <input id="model" value="" placeholder="e.g. qwen2.5">
+        <p class="helper" id="modelHint">The model the provider is asked for. Use a name it accepts.</p>
+      </div>
+    </div>
+
+    <div class="field" data-providers="ollama">
+      <div class="control">
+        <label for="ollama_url">Ollama URL</label>
+        <input id="ollama_url" value="http://localhost:11434" placeholder="e.g. http://localhost:11434">
+        <p class="helper">Where Ollama is listening. From inside Docker, this computer is <code>http://host.docker.internal:11434</code>.</p>
+      </div>
+    </div>
+
+    <div class="field" data-providers="openai">
+      <div class="control">
+        <label for="base_url">API base URL</label>
+        <input id="base_url" value="https://api.openai.com/v1" placeholder="e.g. https://api.openai.com/v1">
+        <p class="helper">The endpoint that answers <code>/chat/completions</code> - OpenAI, LM Studio, llama.cpp, LiteLLM or a hosted gateway. From inside Docker, a server on this computer is <code>http://host.docker.internal:PORT/v1</code>.</p>
+      </div>
+      <div class="control">
+        <label for="api_key">API key</label>
+        <input type="password" id="api_key" value="" placeholder="e.g. sk-...">
+        <p class="helper">Leave empty for a local server that does not ask for one. It is stored on this machine and only sent to the address above.</p>
+      </div>
+    </div>
+
+    <div class="field" data-providers="claude codex gemini cli">
+      <h3 id="cliHeading">CLI sign-in</h3>
+      <p class="helper" id="cliHelper">A CLI runs inside this container and signs in to your own account. It reads text only.</p>
+      <ol class="steps" id="cliSteps">
+        <li><strong>Install CLI in container</strong> (first time only).</li>
+        <li><strong>Sign in</strong> with your own account. A link appears below.</li>
+      </ol>
+      <div class="row">
+        <button type="button" id="signInButton" disabled>Sign in</button>
+        <button type="button" class="ghost" id="checkAuthButton">Check status</button>
+        <button type="button" class="ghost" id="installButton">Install CLI in container</button>
+        <span class="pill neutral" id="authStatus" aria-live="polite"></span>
+        <span class="stats" id="cliVersion"></span>
+      </div>
+      <div class="row" id="updateRow" hidden>
+        <button type="button" class="ghost" id="updateButton">Update</button>
+        <span class="stats" id="updateHint"></span>
+      </div>
+      <p class="inline-error" id="authError" hidden></p>
+      <div id="authPanel" hidden>
+        <p class="helper">Open this link in your own browser and approve the sign-in.</p>
+        <a class="auth-link" id="authUrl" target="_blank" rel="noopener"></a>
+        <div id="deviceCodeStep" hidden>
+          <p class="helper">Type this code on that page. This window notices by itself when you are done.</p>
+          <strong class="device-code" id="deviceCode"></strong>
+        </div>
+        <div id="pasteCodeStep">
+          <div class="control">
+            <label for="authCode">Then paste the code it gives you</label>
+            <input id="authCode" placeholder="paste code here" autocomplete="off">
+          </div>
+          <button type="button" id="authSubmit">Submit code</button>
+        </div>
+      </div>
+      <details class="advanced">
+        <summary>Change the command</summary>
+        <div class="control">
+          <label for="cli_command">CLI command</label>
+          <input id="cli_command" value="claude -p" placeholder="e.g. claude -p">
+          <p class="helper">The prompt is piped into this command. The default is right unless you use something else.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="field show" data-providers="stub">
+      <p class="helper" id="stubHelper">Good for a first look: it works from pauses and scene changes only. Pick a local model, an API or a CLI above for much better results.</p>
+    </div>
+
+    <div class="field show" data-always="1">
+      <h3>Listening</h3>
+      <div class="control">
+        <label for="whisper_model">Speech recognition (Whisper)</label>
+        <select id="whisper_model">__WHISPER__</select>
+        <p class="helper">Bigger models mishear fewer words and take longer. It runs on this machine's processor and downloads once.</p>
+      </div>
+      <details class="advanced">
+        <summary>Frame sampling</summary>
+        <div class="control">
+          <label for="sample_fps">Frames checked per second</label>
+          <input type="number" id="sample_fps" step="0.5" min="0.5" value="2">
+          <p class="helper">How often the video is sampled for scene changes.</p>
+        </div>
+      </details>
+    </div>
+
+    __PRODUCT_FIELDS__
+
+    <div class="drawer-foot">
+      <button type="button" id="saveSettings">Save settings</button>
+      <span class="stats" id="saveState" role="status"></span>
+      <p class="stats settings-path">Saved to <code id="settingsPath"></code></p>
+    </div>
+  </aside>
+
+  <footer class="foot">__FOOTER__</footer>
+
+  <script src="/static/core/shared.js"></script>
+  <script src="/static/__PRODUCT_JS__"></script>
+</body>
+</html>

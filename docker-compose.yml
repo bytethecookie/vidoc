@@ -1,0 +1,47 @@
+# Both products, side by side: clips on 8000, documentation on 8001.
+#   docker compose up
+services:
+  vidoc:
+    build:
+      context: .
+      dockerfile: clips/Dockerfile
+    image: vidoc:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - vidoc-data:/data
+      - vidoc-cli:/opt/cli
+      - vidoc-logins:/root        # CLI sign-ins, shared by both products and kept across updates
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # so a model server on this computer is reachable
+    environment:                  # starting values; anything saved in Settings wins
+      VIDOC_PROVIDER: stub
+      VIDOC_WHISPER_MODEL: base
+      VIDOC_OLLAMA_URL: http://host.docker.internal:11434
+    command: ["--serve"]
+
+  vidoc-docs:
+    build:
+      context: .
+      dockerfile: docs/Dockerfile
+    image: vidoc-docs:latest
+    ports:
+      - "8001:8001"
+    volumes:
+      - vidoc-docs-data:/data
+      - vidoc-docs-cli:/opt/cli
+      - vidoc-logins:/root        # CLI sign-ins, shared by both products and kept across updates
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # so a model server on this computer is reachable
+    environment:                  # starting values; anything saved in Settings wins
+      VIDOC_PROVIDER: stub
+      VIDOC_WHISPER_MODEL: base
+      VIDOC_OLLAMA_URL: http://host.docker.internal:11434
+    command: ["--serve"]
+
+volumes:
+  vidoc-data:
+  vidoc-cli:
+  vidoc-docs-data:
+  vidoc-docs-cli:
+  vidoc-logins:

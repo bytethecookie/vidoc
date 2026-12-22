@@ -1,0 +1,10 @@
+.git
+**/__pycache__
+*.pyc
+.venv
+venv
+out
+webtest-out
+*.log
+vidoc-settings.json
+claude-credentials

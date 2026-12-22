@@ -1,0 +1,27 @@
+<!-- Documentation-only settings fields in the shared drawer. -->
+<div class="field show" data-always="1">
+  <h3>Keyframes and crops</h3>
+  <p class="helper">How the document is built from the video. These do not need any sign-in.</p>
+  <div class="row">
+    <div class="control">
+      <label for="padding">Padding</label>
+      <input type="number" id="padding" step="0.01" value="0.10">
+    </div>
+    <div class="control">
+      <label for="max_frames">Max frames</label>
+      <input type="number" id="max_frames" value="120">
+    </div>
+  </div>
+  <label class="check"><input type="checkbox" id="vision"> use grid-stamped frames (vision model)</label>
+  <div class="control">
+    <label for="crop_mode">Crop mode</label>
+    <select id="crop_mode">
+      <option value="crop">tight crop with padding</option>
+      <option value="highlight">whole frame with the area outlined</option>
+    </select>
+  </div>
+  <div class="control">
+    <span class="label">Outputs</span>
+    <span class="row" id="formats">__FORMATS__</span>
+  </div>
+</div>

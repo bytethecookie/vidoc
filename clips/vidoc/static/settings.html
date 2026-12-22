@@ -1,0 +1,24 @@
+<!-- Clips-only settings fields in the shared drawer. -->
+<div class="field show" data-always="1">
+  <h3>Clips and captions</h3>
+  <div class="control">
+    <label for="caption_accent">Highlight colour for Pop captions</label>
+    <div class="colour-row">
+      <input type="color" id="accentPicker" aria-label="Pick the highlight colour" value="#ffd43b">
+      <input id="caption_accent" value="#ffd43b" placeholder="#ffd43b" maxlength="7">
+    </div>
+  </div>
+  <div class="control">
+    <label for="names_terms">Names and unusual words</label>
+    <input id="names_terms" value="" placeholder="Okonkwo, Kubernetes, Vidoc">
+    <p class="helper">Filled in for every new video, so speech recognition spells them right.</p>
+  </div>
+  <details class="advanced">
+    <summary>For small local models</summary>
+    <div class="control">
+      <label for="clip_chunk_chars">Transcript sent at a time, in characters</label>
+      <input type="number" id="clip_chunk_chars" min="1500" max="20000" value="6000">
+      <p class="helper">Lower this if your model runs out of context. The results are merged.</p>
+    </div>
+  </details>
+</div>

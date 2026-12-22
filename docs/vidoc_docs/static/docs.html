@@ -1,0 +1,67 @@
+<!-- vidoc-docs panel: the document type cards, output formats, the style brief, the
+     run stepper and the inline preview. -->
+<section class="docs-panel" id="panelDocs" aria-label="Documentation run">
+  <form id="convertForm" enctype="multipart/form-data">
+    <div class="control">
+      <span class="label" id="typeLabel">What should it become?</span>
+      <div class="type-cards" id="typeCards" role="group" aria-labelledby="typeLabel">
+        __DOC_CARDS__
+      </div>
+      <select id="doc_type" name="doc_type" class="visually-hidden" aria-label="Document type" tabindex="-1">__DOC_TYPES__</select>
+    </div>
+
+    <div class="control">
+      <label for="title">Title</label>
+      <input id="title" name="title" placeholder="Leave empty to use the file name" autocomplete="off">
+    </div>
+
+    <div class="control">
+      <label for="style">Anything it should know about the style?</label>
+      <textarea id="style" name="style" placeholder="Write for a new hire and spell out every click. UK spelling."></textarea>
+    </div>
+
+    <div class="form-foot">
+      <div>
+        <span class="label" id="formatLabel">Save as</span>
+        <div class="format-chips" id="formatChips" role="group" aria-labelledby="formatLabel">
+          <button type="button" class="format-chip" data-format="markdown" aria-pressed="true"><span>Markdown</span></button>
+          <button type="button" class="format-chip" data-format="html" aria-pressed="true"><span>Web page</span></button>
+          <button type="button" class="format-chip" data-format="pdf" aria-pressed="true"><span>PDF</span></button>
+          <button type="button" class="format-chip" data-format="docx" aria-pressed="true"><span>Word</span></button>
+        </div>
+      </div>
+      <button type="submit" class="go" id="convertButton">Write it up</button>
+    </div>
+  </form>
+
+  <div class="run-progress">
+    <h2>Writing it up</h2>
+    <ol class="progress" id="docProgress" hidden aria-label="Progress">
+      <li class="stage" data-stage="keyframes">Watching for screens that matter</li>
+      <li class="stage" data-stage="transcript">Listening to the narration</li>
+      <li class="stage" data-stage="regions">Finding what to point at</li>
+      <li class="stage" data-stage="writing">Writing</li>
+      <li class="stage" data-stage="cropping">Cropping the screenshots</li>
+      <li class="stage" data-stage="rendering">Laying it out</li>
+    </ol>
+    <p class="helper">You can close this page: the run carries on, and this link brings you back to it.</p>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="doc-result" id="docResult" hidden>
+    <div class="result-head">
+      <div>
+        <h2 id="docResultTitle"></h2>
+        <span class="stats" id="docResultStats"></span>
+      </div>
+      <div class="result-actions">
+        <span class="downloads" id="docDownloads"></span>
+        <button type="button" class="ghost" id="copyMarkdown">Copy Markdown</button>
+        <button type="button" class="ghost" id="openPreview" hidden>Full width</button>
+      </div>
+    </div>
+    <span class="stats" id="copyResult" role="status"></span>
+    <iframe id="docPreview" sandbox="" title="Generated document preview"></iframe>
+  </div>
+</section>

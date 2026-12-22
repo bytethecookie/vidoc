@@ -1,0 +1,26 @@
+# vidoc (Clips) on its own. Run from the repo root:
+#   docker compose -f clips/docker-compose.yml up
+services:
+  vidoc:
+    build:
+      context: ..
+      dockerfile: clips/Dockerfile
+    image: vidoc:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - vidoc-data:/data          # clip jobs, thumbs, settings
+      - vidoc-cli:/opt/cli        # installed CLIs: survive container recreation
+      - vidoc-logins:/root       # CLI sign-ins, so they survive an update
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # so a model server on this computer is reachable
+    environment:                  # starting values; anything saved in Settings wins
+      VIDOC_PROVIDER: stub
+      VIDOC_WHISPER_MODEL: base
+      VIDOC_OLLAMA_URL: http://host.docker.internal:11434
+      # VIDOC_CLI_VERSION_CLAUDE: "2.1.318"
+    command: ["--serve"]
+volumes:
+  vidoc-data:
+  vidoc-cli:
+  vidoc-logins:

@@ -1,0 +1,25 @@
+# vidoc-docs (Documentation) on its own. Run from the repo root:
+#   docker compose -f docs/docker-compose.yml up
+services:
+  vidoc-docs:
+    build:
+      context: ..
+      dockerfile: docs/Dockerfile
+    image: vidoc-docs:latest
+    ports:
+      - "8001:8001"
+    volumes:
+      - vidoc-docs-data:/data     # doc jobs, crops, settings
+      - vidoc-docs-cli:/opt/cli
+      - vidoc-docs-logins:/root       # CLI sign-ins, so they survive an update
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # so a model server on this computer is reachable
+    environment:                  # starting values; anything saved in Settings wins
+      VIDOC_PROVIDER: stub
+      VIDOC_WHISPER_MODEL: base
+      VIDOC_OLLAMA_URL: http://host.docker.internal:11434
+    command: ["--serve"]
+volumes:
+  vidoc-docs-data:
+  vidoc-docs-cli:
+  vidoc-docs-logins:

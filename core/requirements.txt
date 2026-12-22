@@ -1,0 +1,7 @@
+fastapi>=0.111
+uvicorn[standard]>=0.30
+python-multipart>=0.0.12
+pillow>=10.4
+numpy>=2.0
+opencv-python-headless>=4.10
+faster-whisper>=1.1.0

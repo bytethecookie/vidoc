@@ -1,0 +1,174 @@
+<!-- Clips product panel: what to look for, the run's progress, and the workspace with the
+     clip list on one side and the preview, look and export on the other. -->
+<section id="panelClips" aria-label="Clips">
+  <div class="workbar">
+    <div>
+      <h2 id="runTitle">Your clips</h2>
+      <p class="kept" id="kept" hidden></p>
+    </div>
+    <button type="button" class="ghost" id="searchToggle" aria-expanded="false" aria-controls="searchCard">Search again</button>
+  </div>
+
+  <div class="search-card" id="searchCard">
+    <form id="clipForm">
+      <div class="control">
+        <label for="brief">What are you looking for?</label>
+        <input id="brief" placeholder="Anything good. Or be specific: the funniest moments" autocomplete="off">
+        <div class="ideas" id="ideas" aria-label="Ideas">
+          <button type="button" class="idea">Funniest moments</button>
+          <button type="button" class="idea">Best advice</button>
+          <button type="button" class="idea">Strong opinions</button>
+          <button type="button" class="idea">Surprising facts</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="control">
+          <label for="clipCount">How many</label>
+          <div class="stepper-count">
+            <button type="button" class="ghost" id="countMinus" aria-label="One clip fewer">−</button>
+            <input type="number" id="clipCount" min="1" max="15" value="5" inputmode="numeric">
+            <button type="button" class="ghost" id="countPlus" aria-label="One clip more">+</button>
+          </div>
+        </div>
+        <div class="control">
+          <label for="clipLength">How long</label>
+          <select id="clipLength">
+            <option value="15-30">15 to 30 seconds</option>
+            <option value="30-60" selected>30 to 60 seconds</option>
+            <option value="60-90">60 to 90 seconds</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <button type="submit" class="go" id="findClips">Find clips</button>
+        <button type="button" class="go" id="refind" hidden>Search again</button>
+      </div>
+      <details class="advanced" id="clipAdvanced">
+        <summary>More options</summary>
+        <div class="form-row">
+          <div class="control">
+            <label for="clipMin">Shortest, in seconds</label>
+            <input type="number" id="clipMin" min="5" max="300" value="30" inputmode="numeric">
+          </div>
+          <div class="control">
+            <label for="clipMax">Longest, in seconds</label>
+            <input type="number" id="clipMax" min="10" max="600" value="60" inputmode="numeric">
+          </div>
+        </div>
+        <div class="control">
+          <label for="clipNames">Names and unusual words</label>
+          <input id="clipNames" placeholder="Okonkwo, Kubernetes, Vidoc" autocomplete="off">
+          <p class="helper">Helps speech recognition spell them. Only used the first time a video is transcribed; fix anything else in a clip's captions.</p>
+        </div>
+      </details>
+    </form>
+  </div>
+
+  <div class="run-progress" id="runProgress">
+    <h2>Finding your clips</h2>
+    <ol class="progress" id="progress" hidden aria-label="Progress">
+      <li class="stage" data-stage="transcribing">Listening to every word</li>
+      <li class="stage" data-stage="finding_moments">Choosing the best moments</li>
+      <li class="stage" data-stage="preparing_previews">Preparing previews</li>
+    </ol>
+    <p class="helper">A long video can take a while. You can close this page: the run carries on, and this link brings you back to it.</p>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="workspace" id="workspace">
+    <div class="clip-column">
+      <div class="clip-grid" id="clipGrid"></div>
+      <details class="fix-word" id="fixWord" hidden>
+        <summary>Fix a misheard word in every clip</summary>
+        <div class="fix-row">
+          <input id="fixFind" placeholder="Heard: clade" aria-label="Word to replace">
+          <input id="fixReplace" placeholder="Should be: Claude" aria-label="Correct word">
+          <button type="button" class="ghost" id="fixApply">Fix everywhere</button>
+        </div>
+        <span class="fix-result" id="fixResult" role="status" aria-live="polite"></span>
+      </details>
+    </div>
+
+    <aside class="studio" id="exportBar" aria-label="Preview, look and export" hidden>
+      <div class="stage-area">
+        <div class="stage-frame" id="stageFrame">
+          <img class="stage-image" id="stageImage" alt="How the selected clip will look">
+          <div class="player" id="player" hidden>
+            <video id="sourceVideo" playsinline aria-label="Clip preview"></video>
+            <div class="live-caption" id="liveCaption" aria-hidden="true"></div>
+          </div>
+          <button type="button" class="stage-play" id="stagePlay" aria-label="Play this clip">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
+          </button>
+        </div>
+        <div class="player-bar" id="playerBar">
+          <span id="playerRange"></span>
+          <label class="check-inline"><input type="checkbox" id="loopClip"> Loop</label>
+          <button type="button" class="ghost" id="stopPlayer">Stop</button>
+        </div>
+      </div>
+
+      <div class="look" id="lookPanel">
+        <div class="look-head">
+          <h3>Look</h3>
+          <button type="button" class="ghost" id="lookClose">Done</button>
+        </div>
+        <div class="look-group">
+          <span class="picker-label" id="shapeLabel">Shape</span>
+          <div class="aspect-chips" id="aspectChips" role="group" aria-labelledby="shapeLabel">
+            <button type="button" class="aspect-chip" data-aspect="9:16" aria-pressed="false" title="Reels, TikTok, Shorts"><span class="ratio" style="--rw:9;--rh:16"></span><span>9:16</span></button>
+            <button type="button" class="aspect-chip" data-aspect="4:5" aria-pressed="false" title="Instagram feed"><span class="ratio" style="--rw:4;--rh:5"></span><span>4:5</span></button>
+            <button type="button" class="aspect-chip" data-aspect="1:1" aria-pressed="false" title="Square"><span class="ratio" style="--rw:1;--rh:1"></span><span>1:1</span></button>
+            <button type="button" class="aspect-chip" data-aspect="16:9" aria-pressed="false" title="YouTube, LinkedIn"><span class="ratio" style="--rw:16;--rh:9"></span><span>16:9</span></button>
+            <button type="button" class="aspect-chip" data-aspect="original" aria-pressed="true" title="Leave the picture as it was filmed"><span class="ratio as-filmed" style="--rw:3;--rh:2"></span><span>As filmed</span></button>
+          </div>
+        </div>
+        <div class="look-group" id="framingGroup" hidden>
+          <span class="picker-label" id="framingLabel">Keep in shot</span>
+          <div class="framing-chips" id="framingChips" role="group" aria-labelledby="framingLabel">
+            <button type="button" class="framing-chip" data-framing="smart" aria-pressed="true">Follow the person</button>
+            <button type="button" class="framing-chip" data-framing="center" aria-pressed="false">Middle</button>
+            <button type="button" class="framing-chip" data-framing="manual" aria-pressed="false">I'll choose</button>
+            <button type="button" class="framing-chip" data-framing="fit" aria-pressed="false">Whole picture</button>
+          </div>
+          <p class="caption-hint" id="framingHint"></p>
+        </div>
+        <div class="look-group">
+          <span class="picker-label" id="captionLabel">Captions</span>
+          <div class="caption-chips" id="captionChips" role="group" aria-labelledby="captionLabel">
+            <button type="button" class="caption-chip" data-style="none" aria-pressed="true"><b class="sample none" aria-hidden="true">Off</b><span>None</span></button>
+            <button type="button" class="caption-chip" data-style="pop" aria-pressed="false"><b class="sample pop" aria-hidden="true">BIG <i>POP</i></b><span>Pop</span></button>
+            <button type="button" class="caption-chip" data-style="clean" aria-pressed="false"><b class="sample clean" aria-hidden="true">Clean</b><span>Clean</span></button>
+            <button type="button" class="caption-chip" data-style="box" aria-pressed="false"><b class="sample box" aria-hidden="true"><i>Boxed</i></b><span>Box</span></button>
+            <button type="button" class="caption-chip" data-style="minimal" aria-pressed="false"><b class="sample minimal" aria-hidden="true">Quiet</b><span>Minimal</span></button>
+          </div>
+          <div id="captionExtras" hidden>
+            <div class="caption-position" id="captionPosition" role="group" aria-label="Caption position">
+              <button type="button" class="position-chip" data-position="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="position-chip" data-position="top" aria-pressed="false">Top</button>
+              <button type="button" class="position-chip" data-position="middle" aria-pressed="false">Middle</button>
+              <button type="button" class="position-chip" data-position="bottom" aria-pressed="false">Bottom</button>
+            </div>
+            <label class="offset-control" id="offsetControl" hidden>
+              <span class="offset-name">Nudge up or down <span class="offset-value" id="offsetValue">0%</span></span>
+              <input type="range" id="captionOffset" min="-40" max="40" step="5" value="0"
+                     aria-label="Caption offset in percent of the frame height">
+            </label>
+          </div>
+          <p class="caption-hint" id="captionHint"></p>
+          <label class="check-inline srt"><input type="checkbox" id="srtToggle"> <span>Also save a subtitle file (.srt)</span></label>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <div class="export-copy">
+          <strong id="exportSummary">0 clips selected</strong>
+          <span class="stats" id="exportProgress" role="status"></span>
+        </div>
+        <button type="button" class="ghost" id="lookToggle" aria-expanded="false" aria-controls="lookPanel">Look</button>
+        <a class="button zip-link" id="zipLink" hidden>Download all</a>
+        <button type="button" id="exportButton">Export</button>
+      </div>
+    </aside>
+  </div>
+</section>

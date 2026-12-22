@@ -1,0 +1,2 @@
+# Clips needs nothing beyond core/requirements.txt (ffmpeg and the vendored
+# YuNet model are baked into the image, not pip packages).

@@ -1,0 +1,33 @@
+# vidoc, ready to run. Save this file in an empty folder, open a terminal there and run:
+#   docker compose up -d
+# Clips:         http://localhost:8000
+# Documentation: http://localhost:8001
+# To update:     docker compose pull && docker compose up -d
+#
+# Only this computer can open the pages. To use them from a phone on your own network, remove
+# "127.0.0.1:" below. There is no password, so never do that on a network you do not trust.
+name: vidoc
+x-common: &common
+  restart: unless-stopped
+  command: ["--serve"]
+  extra_hosts:
+    - "host.docker.internal:host-gateway"   # reaches Ollama or LM Studio on this computer
+  environment:
+    VIDOC_OLLAMA_URL: http://host.docker.internal:11434
+services:
+  clips:
+    <<: *common
+    image: ghcr.io/bytethecookie/vidoc:${VIDOC_VERSION:-latest}
+    ports: ["127.0.0.1:${CLIPS_PORT:-8000}:8000"]
+    volumes: ["clips-data:/data", "clips-cli:/opt/cli", "logins:/root"]
+  docs:
+    <<: *common
+    image: ghcr.io/bytethecookie/vidoc-docs:${VIDOC_VERSION:-latest}
+    ports: ["127.0.0.1:${DOCS_PORT:-8001}:8001"]
+    volumes: ["docs-data:/data", "docs-cli:/opt/cli", "logins:/root"]
+volumes:
+  clips-data:
+  clips-cli:
+  docs-data:
+  docs-cli:
+  logins:
