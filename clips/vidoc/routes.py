@@ -31,6 +31,7 @@ from . import captions
 from .captions import build_captions, to_ass, valid_position, valid_offset, valid_style
 from .clips import load_transcript, normalize_params, run_clips
 from .cut import (caption_filter, probe_duration, run_export, safe_path, validate_range, write_zip)
+from .options import clip_options
 from .reframe import (build_filter_graph, crop_window, default_framing, focus_point,
                       probe_source, target_size, track_clip, valid_aspect, valid_framing,
                       window_position)
@@ -50,6 +51,16 @@ def _preview_track(video_path: str, source, target, start: float, end: float):
     """Following the subject means reading the whole clip, so the previews reuse the answer
     while only the captions change."""
     return track_clip(video_path, source, target, start, end)
+
+
+def valid_accent(value) -> str:
+    """The colour asked for, or the saved one when nothing was asked for."""
+    text = str(value or "").strip()
+    if not text:
+        return load_settings(ClipsSettings).caption_accent
+    if not re.fullmatch(r"#?[0-9a-fA-F]{6}", text):
+        raise ValueError(f"accent must be a colour like #ffd43b, got '{text[:20]}'")
+    return "#" + text.lstrip("#").lower()
 
 
 def _clip_state_file(job_id: str) -> str:
@@ -179,6 +190,7 @@ def _start_export(job_id: str, video_path: str, clips: list[dict], caption_style
         "captions": caption_style,
         "caption_position": caption_position,
         "caption_offset": caption_offset,
+        "accent": accent,
         "srt": srt,
         "aspect": aspect,
         "framing": framing,
@@ -249,7 +261,7 @@ def _preview_range(job_id: str, clip: str, start, end):
 
 
 def _render_preview(job_id, clip, aspect, framing, focus, style, clip_start, clip_end,
-                    position="auto", offset=0):
+                    position="auto", offset=0, accent=""):
     """One JPEG of the final frame through the exact filter chain the export uses."""
     work, video_path, (clip_start, clip_end) = _preview_range(job_id, clip, clip_start, clip_end)
     source = probe_source(video_path)
@@ -269,7 +281,7 @@ def _render_preview(job_id, clip, aspect, framing, focus, style, clip_start, cli
     caption_list = build_captions(segments, clip_start, clip_end, target[0], target[1],
                                   style if style != "none" else "clean", edits["records"])
 
-    accent = load_settings(ClipsSettings).caption_accent
+    accent = accent or load_settings(ClipsSettings).caption_accent
     key = hashlib.sha1(f"{job_id}|{clip}|{aspect}|{framing}|{focus[0]}|{focus[1]}|{style}|"
                       f"{position}|{offset}|{clip_start}|{clip_end}|{target[0]}x{target[1]}|"
                       f"edits{edits['version']}|{accent}|look{captions.LOOK_VERSION}".encode()).hexdigest()
@@ -330,6 +342,10 @@ def _caption_context(job_id: str, clip: str, start, end, aspect: str = "original
 
 def clips_router() -> APIRouter:
     router = APIRouter()
+
+    @router.get("/options")
+    def options():
+        return clip_options(load_settings(ClipsSettings).caption_accent)
 
     @router.post("/clips")
     def clips(file: UploadFile = File(...), count: int = Form(5), min_len: float = Form(20),
@@ -410,6 +426,7 @@ def clips_router() -> APIRouter:
             caption_offset = valid_offset(payload.get("caption_offset", 0))
             aspect = valid_aspect(payload.get("aspect", "original"))
             framing = valid_framing(payload.get("framing", "smart"))
+            accent = valid_accent(payload.get("accent"))
         except ValueError as error:
             return JSONResponse(status_code=400, content={"error": str(error)})
         want_srt = bool(payload.get("srt", False))
@@ -433,7 +450,7 @@ def clips_router() -> APIRouter:
         if not clips:
             return JSONResponse(status_code=400, content={"error": "nothing to export"})
         state = _start_export(job_id, video_path, clips, caption_style, want_srt,
-                              load_settings(ClipsSettings).caption_accent, segments, aspect, framing,
+                              accent, segments, aspect, framing,
                               caption_position, caption_offset, edits)
         return {"export": state["export"], "job": job_id, "state": state["state"],
                 "clips": state["clips"], "captions": caption_style, "srt": want_srt,
@@ -475,7 +492,7 @@ def clips_router() -> APIRouter:
     def frame_preview(job_id: str, clip: str = "", aspect: str = "original", framing: str = "smart",
                       focus_x: float | None = None, focus_y: float | None = None,
                       captions: str = "none", caption_position: str = "auto", caption_offset: str = "0",
-                      start: float | None = None, end: float | None = None):
+                      start: float | None = None, end: float | None = None, accent: str = ""):
         """A JPEG of the finished frame - reframed and captioned - at the midpoint of the clip."""
         try:
             aspect = valid_aspect(aspect)
@@ -483,11 +500,12 @@ def clips_router() -> APIRouter:
             style = valid_style(captions)
             position = valid_position(caption_position)
             offset = valid_offset(caption_offset)
+            accent = valid_accent(accent)
         except ValueError as error:
             return JSONResponse(status_code=400, content={"error": str(error)})
         try:
             path = _render_preview(job_id, clip, aspect, framing, (focus_x, focus_y), style,
-                                   start, end, position, offset)
+                                   start, end, position, offset, accent)
         except ValueError as error:
             return JSONResponse(status_code=400, content={"error": str(error)})
         if path is None:

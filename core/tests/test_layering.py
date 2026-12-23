@@ -5,6 +5,7 @@ Rules:
   vidoc (Clips) imports vidoc_core only.
   vidoc_docs (Documentation) imports vidoc_core only.
   vidoc and vidoc_docs never import each other.
+  vidoc_mcp (the agent service) talks to the apps over HTTP and imports none of them.
   The temporary combined app (integration/) is gone and nothing may import it.
 
 The scan covers whichever product packages are on disk, so the same test runs inside a
@@ -23,12 +24,14 @@ SOURCE_DIRS = {
     "core/vidoc_core": "vidoc_core",
     "clips/vidoc": "vidoc",
     "docs/vidoc_docs": "vidoc_docs",
+    "agent/vidoc_mcp": "vidoc_mcp",
 }
 
 FORBIDDEN = {
-    "vidoc_core": {"vidoc", "vidoc_docs", "integration"},
-    "vidoc": {"vidoc_docs", "integration"},
-    "vidoc_docs": {"vidoc", "integration"},
+    "vidoc_core": {"vidoc", "vidoc_docs", "vidoc_mcp", "integration"},
+    "vidoc": {"vidoc_docs", "vidoc_mcp", "integration"},
+    "vidoc_docs": {"vidoc", "vidoc_mcp", "integration"},
+    "vidoc_mcp": {"vidoc_core", "vidoc", "vidoc_docs", "integration"},
 }
 
 
@@ -55,7 +58,7 @@ def imported_products(path: Path, product: str) -> set[str]:
                 found.add(product)
             elif node.module:
                 found.add(node.module.split(".")[0])
-    return found & {"vidoc_core", "vidoc", "vidoc_docs", "integration"}
+    return found & {"vidoc_core", "vidoc", "vidoc_docs", "vidoc_mcp", "integration"}
 
 
 def violations() -> list[tuple[str, str]]:

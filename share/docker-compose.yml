@@ -2,6 +2,7 @@
 #   docker compose up -d
 # Clips:         http://localhost:8000
 # Documentation: http://localhost:8001
+# AI agents:     http://localhost:8002/mcp   (optional, see README.md)
 # To update:     docker compose pull && docker compose up -d
 #
 # Only this computer can open the pages. To use them from a phone on your own network, remove
@@ -9,25 +10,43 @@
 name: vidoc
 x-common: &common
   restart: unless-stopped
-  command: ["--serve"]
   extra_hosts:
     - "host.docker.internal:host-gateway"   # reaches Ollama or LM Studio on this computer
+x-app: &app
+  <<: *common
+  command: ["--serve"]
   environment:
     VIDOC_OLLAMA_URL: http://host.docker.internal:11434
 services:
   clips:
-    <<: *common
+    <<: *app
     image: ghcr.io/bytethecookie/vidoc:${VIDOC_VERSION:-latest}
     ports: ["127.0.0.1:${CLIPS_PORT:-8000}:8000"]
     volumes: ["clips-data:/data", "clips-cli:/opt/cli", "logins:/root"]
   docs:
-    <<: *common
+    <<: *app
     image: ghcr.io/bytethecookie/vidoc-docs:${VIDOC_VERSION:-latest}
     ports: ["127.0.0.1:${DOCS_PORT:-8001}:8001"]
     volumes: ["docs-data:/data", "docs-cli:/opt/cli", "logins:/root"]
+  mcp:
+    <<: *common
+    image: ghcr.io/bytethecookie/vidoc:${VIDOC_VERSION:-latest}
+    entrypoint: ["python", "-m", "vidoc_mcp"]
+    ports: ["127.0.0.1:${MCP_PORT:-8002}:8002"]
+    environment:
+      VIDOC_PUBLIC_CLIPS_URL: http://localhost:${CLIPS_PORT:-8000}
+      VIDOC_PUBLIC_DOCS_URL: http://localhost:${DOCS_PORT:-8001}
+      VIDOC_PUBLIC_MCP_URL: http://localhost:${MCP_PORT:-8002}
+      VIDOC_FOLDER: ${VIDOC_FOLDER:-}
+    volumes:
+      - mcp-data:/data
+      # Optional: set VIDOC_FOLDER in a .env file to share one folder of videos, read-only.
+      - ${VIDOC_FOLDER:-no-folder}:/videos:ro
 volumes:
   clips-data:
   clips-cli:
   docs-data:
   docs-cli:
   logins:
+  mcp-data:
+  no-folder:

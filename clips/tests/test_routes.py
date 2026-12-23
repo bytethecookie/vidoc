@@ -9,7 +9,7 @@ from vidoc.server import app
 CORE = {"/", "/settings", "/history", "/runs/{job_id}", "/auth/status", "/auth/install",
         "/auth/install/{job_id}", "/auth/login", "/auth/login/{session_id}",
         "/source/{job_id}", "/sample.mp4"}
-CLIPS = {"/clips", "/clips/{job_id}", "/clips/{job_id}/refind", "/clips/{job_id}/thumb/{clip_id}",
+CLIPS = {"/options", "/clips", "/clips/{job_id}", "/clips/{job_id}/refind", "/clips/{job_id}/thumb/{clip_id}",
          "/clips/{job_id}/export", "/clips/{job_id}/export/{export_id}",
          "/clips/{job_id}/export/{export_id}/file/{clip_id}",
          "/clips/{job_id}/export/{export_id}/srt/{clip_id}",

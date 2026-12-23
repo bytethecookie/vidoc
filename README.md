@@ -13,7 +13,7 @@ It runs on your own computer. No graphics card needed.
    **Connect an AI** for the best results.
 
 [The friend guide](https://github.com/bytethecookie/vidoc/blob/main/share/README.md) explains how to connect Ollama, LM Studio, or a Claude or Codex
-subscription. The images are built for Intel/AMD computers; newer Macs have to emulate them,
+subscription, and how to let your own AI agents use vidoc (MCP). The images are built for Intel/AMD computers; newer Macs have to emulate them,
 which is slower and untested. Found a problem?
 [Open an issue](https://github.com/bytethecookie/vidoc/issues).
 
@@ -21,7 +21,8 @@ The rest of this page is for people who want to build or change it.
 
 ## What is in here
 
-Two products in one repository, sharing one core:
+Two products in one repository, sharing one core, and a small MCP server (`agent/`) that lets AI
+agents use both:
 
 | | **vidoc** (Clips) | **vidoc-docs** (Documentation) |
 |---|---|---|
@@ -87,6 +88,8 @@ core/vidoc_core/        shared library: providers, auth, transcription, keyframe
                         shell, base.css, shared.js)
 clips/vidoc/            Clips product: server.py, cli.py, routes.py, clips.py, cut.py,
                         captions.py, caption_edits.py, reframe.py, models/, static/
+agent/vidoc_mcp/        the MCP server for AI agents, shipped in the vidoc image: server.py (tools), jobs.py (queue),
+                        sources.py (links, paths, uploads). Talks to both apps over HTTP
 docs/vidoc_docs/        Documentation product: server.py, cli.py, routes.py, pipeline.py,
                         doc.py, crops.py, regions.py, grid.py, render.py, static/
 clips/, docs/           each product's Dockerfile, docker-compose.yml, requirements.txt,
@@ -105,6 +108,7 @@ no product package, `vidoc` and `vidoc_docs` import only `vidoc_core` and never 
 ```bash
 docker run --rm --entrypoint bash vidoc -c 'bash tools/run_tests.sh clips'
 docker run --rm --entrypoint bash vidoc-docs -c 'bash tools/run_tests.sh docs'
+docker run --rm --entrypoint bash vidoc -c 'bash tools/run_tests.sh agent'
 ```
 
 Everything the tests need is in the image - ffmpeg, the bundled sample and fake providers for

@@ -21,16 +21,18 @@ WORKDIR /app
 
 COPY core/requirements.txt core/requirements.txt
 COPY clips/requirements.txt clips/requirements.txt
-RUN pip install --no-cache-dir -r core/requirements.txt -r clips/requirements.txt
+COPY agent/requirements.txt agent/requirements.txt
+RUN pip install --no-cache-dir -r core/requirements.txt -r clips/requirements.txt -r agent/requirements.txt
 
 COPY core core
 COPY clips clips
+COPY agent agent
 COPY samples samples
 COPY tools tools
 COPY clips/Dockerfile clips/Dockerfile
 COPY docker-compose.yml README.md THIRD_PARTY.md LICENSE ./
 
-ENV PYTHONPATH=/app/core:/app/clips
+ENV PYTHONPATH=/app/core:/app/clips:/app/agent
 ENV HF_HOME=/data/huggingface
 ENV VIDOC_CONFIG=/data/vidoc-settings.json
 ENV VIDOC_CLI_PREFIX=/opt/cli
@@ -41,4 +43,5 @@ EXPOSE 8000
 
 # CLI:  docker run -v ./work:/data vidoc /data/input.mp4 -o /data/out
 # Web:  docker run -p 8000:8000 -v vidoc-cli:/opt/cli -v vidoc-data:/data vidoc --serve
+# MCP:  the same image with --entrypoint python and -m vidoc_mcp (see share/docker-compose.yml)
 ENTRYPOINT ["python", "-m", "vidoc.cli"]

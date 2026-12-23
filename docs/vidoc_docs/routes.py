@@ -21,6 +21,7 @@ from vidoc_core.providers import AuthExpired
 from vidoc_core.web import VIDEO_SUFFIXES, jobs_dir
 from vidoc_core.settings_base import load as load_settings
 
+from .doc import DOC_TYPES
 from .pipeline import run
 from .render import markdown_to_html, parse_blocks
 from .settings import DocsSettings
@@ -31,6 +32,9 @@ HISTORY = os.environ.get("VIDOC_DOCS_HISTORY", "/data/vidoc-docs-history.json")
 # the outputs dict uses friendly names; the files on disk are these
 FORMAT_FILES = {"markdown": "document.md", "md": "document.md", "html": "document.html",
                 "pdf": "document.pdf", "docx": "document.docx"}
+
+FORMAT_NOTES = {"markdown": "Plain text with images, for wikis and Git.", "html": "One web page.",
+                "pdf": "For reading, printing and sending.", "docx": "Word, for further editing."}
 
 # like the clips app, a document run happens in a background thread so no request blocks
 DOC_JOBS: dict[str, dict] = {}
@@ -99,6 +103,16 @@ def _video_of(job_id: str) -> str:
 
 def docs_router(css: str = "") -> APIRouter:
     router = APIRouter()
+
+    @router.get("/options")
+    def options():
+        """The choices for /convert in words, for programs that cannot see the page."""
+        return {
+            "doc_type": [{"value": name, "description": text} for name, text in DOC_TYPES.items()],
+            "format": [{"value": name, "description": text} for name, text in FORMAT_NOTES.items()],
+            "title": {"description": "Title of the document. Left empty, the file name is used."},
+            "style": {"description": "Free text on how to write it, for example 'British English, short sentences'."},
+        }
 
     @router.post("/convert")
     def convert(video: UploadFile = File(...), doc_type: str = Form("quickstart"),
